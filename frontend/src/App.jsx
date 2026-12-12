@@ -43,6 +43,17 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [analysis, setAnalysis] = useState(null);
+  const analysisRequestVersionRef = useRef(0);
+
+  const invalidateAnalysis = useCallback(() => {
+    analysisRequestVersionRef.current += 1;
+    setAnalysis(null);
+    setSelectedPassDate(null);
+    setShowZoneOverlay(false);
+    setActiveLayer("NDVI");
+    setLoading(false);
+    setError("");
+  }, []);
 
   const refreshModelAvailability = useCallback(async () => {
     setCheckingModel(true);
@@ -84,6 +95,7 @@ export default function App() {
   );
 
   const syncGeometry = useCallback((newGeom) => {
+    invalidateAnalysis();
     setGeometry(newGeom);
     if (newGeom?.coordinates?.[0]) {
       const ring = newGeom.coordinates[0].slice(0, -1);
@@ -97,29 +109,27 @@ export default function App() {
       setCoordsText("");
       setLiveAreaHa(0);
     }
-  }, []);
+  }, [invalidateAnalysis]);
 
   const handleClearField = () => {
     setDrawTool(null);
+    invalidateAnalysis();
     setGeometry(null);
     setLiveAreaHa(0);
     setCoordsText("");
-    setAnalysis(null);
-    setSelectedPassDate(null);
-    setShowZoneOverlay(false);
-    setError("");
   };
 
   const handleCoordsChange = (val) => {
     setCoordsText(val);
     if (!val.trim()) {
+      invalidateAnalysis();
       setGeometry(null);
       setLiveAreaHa(0);
       return;
     }
     const poly = parseCoordinateInput(val);
     if (poly) {
-      setError("");
+      invalidateAnalysis();
       setGeometry(poly);
       setLiveAreaHa(computeAreaHectares(poly));
       setFitTrigger((n) => n + 1);
@@ -132,7 +142,7 @@ export default function App() {
       setError("Enter coordinates like 31.0436° N 30.4870° E or min_lon, min_lat, max_lon, max_lat");
       return;
     }
-    setError("");
+    invalidateAnalysis();
     setGeometry(poly);
     setLiveAreaHa(computeAreaHectares(poly));
     setFitTrigger((n) => n + 1);
@@ -146,14 +156,18 @@ export default function App() {
     setDrawTool(null);
     setError("");
     setLoading(true);
+    const requestVersion = ++analysisRequestVersionRef.current;
+    const geometryToAnalyze = geometry;
     try {
       const data = await analyzeField({
         field_name: "Selected Field",
-        geometry,
+        geometry: geometryToAnalyze,
         crop_type: "potato",
         planting_date: plantingDate,
         model_mode: selectedModel,
       });
+
+      if (requestVersion !== analysisRequestVersionRef.current) return;
 
       setAnalysis({
         ...data,
@@ -170,9 +184,13 @@ export default function App() {
         }
       }, 100);
     } catch (err) {
-      setError(err.message || "Could not connect to LeafGuard backend.");
+      if (requestVersion === analysisRequestVersionRef.current) {
+        setError(err.message || "Could not connect to LeafGuard backend.");
+      }
     } finally {
-      setLoading(false);
+      if (requestVersion === analysisRequestVersionRef.current) {
+        setLoading(false);
+      }
     }
   };
 
