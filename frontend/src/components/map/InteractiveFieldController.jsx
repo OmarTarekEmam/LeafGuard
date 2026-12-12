@@ -79,11 +79,11 @@ export default function InteractiveFieldController({
         .map(([lon, lat]) => [lat, lon]);
 
       const polygon = L.polygon(latlngs, {
+        className: "leafguard-field-boundary",
         color: "#ffffff",
         weight: 3.5,
         fillColor: "#ffffff",
         fillOpacity: 0.02,
-        interactive: false,
       }).addTo(map);
 
       const syncFromLeaflet = () => {
@@ -109,14 +109,14 @@ export default function InteractiveFieldController({
     if (fitTrigger > 0 && polyLayerRef.current) {
       const b = polyLayerRef.current.getBounds();
       if (b.isValid()) {
-        map.fitBounds(b, { padding: [75, 75], maxZoom: 17 });
+        map.fitBounds(b, { padding: [75, 75], maxZoom: 19 });
       }
     }
   }, [fitTrigger, map]);
 
   useEffect(() => {
     if (focusTarget && typeof focusTarget.lat === "number" && typeof focusTarget.lng === "number") {
-      map.flyTo([focusTarget.lat, focusTarget.lng], 18, { duration: 0.8 });
+      map.flyTo([focusTarget.lat, focusTarget.lng], 19, { duration: 0.8 });
     }
   }, [focusTarget, map]);
 

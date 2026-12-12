@@ -1075,6 +1075,14 @@ button.index-card.active-layer .index-label {
   font-size: 0.84rem;
   font-weight: 600;
 }
+.leafguard-field-boundary {
+  cursor: default !important;
+}
+
+.leaflet-container.leaflet-dragging .leaflet-grab {
+  cursor: grabbing;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

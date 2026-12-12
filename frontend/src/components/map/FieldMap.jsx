@@ -144,12 +144,21 @@ export default function FieldMap({
       <MapContainer
         center={[30.885, 30.485]}
         zoom={15}
+        maxZoom={19}
         zoomControl={false}
         className="leaflet-box"
       >
-        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" />
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+          maxNativeZoom={18}
+          maxZoom={19}
+        />
         {basemap === "hybrid" && (
-          <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
+          <TileLayer
+            url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+            maxNativeZoom={18}
+            maxZoom={19}
+          />
         )}
 
         <InteractiveFieldController
