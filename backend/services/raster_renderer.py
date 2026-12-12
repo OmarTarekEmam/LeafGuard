@@ -11,34 +11,56 @@ from scipy.ndimage import distance_transform_edt
 
 INDEX_COLOR_RAMPS: dict[str, list[tuple[int, int, int]]] = {
     "NDVI": [
-        (215, 48, 39),    # #D73027 Low vigor red
-        (252, 141, 89),   # #FC8D59 Warm orange
-        (254, 224, 139),  # #FEE08B Soft yellow
-        (145, 207, 96),   # #91CF60 Fresh light green
-        (26, 152, 80),    # #1A9850 Rich green
+        (165, 0, 38),
+        (215, 48, 39),
+        (244, 109, 67),
+        (253, 174, 97),
+        (254, 224, 139),
+        (217, 239, 139),
+        (166, 217, 106),
+        (102, 189, 99),
+        (26, 152, 80),
+        (0, 104, 55),
     ],
     "NDRE": [
+        (165, 0, 38),
         (215, 48, 39),
-        (252, 141, 89),
+        (244, 109, 67),
+        (253, 174, 97),
         (254, 224, 139),
-        (145, 207, 96),
+        (217, 239, 139),
+        (166, 217, 106),
+        (102, 189, 99),
         (26, 152, 80),
+        (0, 104, 55),
     ],
     "NDMI": [
-        (180, 83, 9),     # Dry amber-brown
-        (245, 158, 11),   # Water deficit orange
-        (253, 224, 71),   # Transitional yellow
-        (56, 189, 248),   # Hydrated cyan-blue
-        (29, 78, 216),    # High moisture blue
+        (140, 45, 4),
+        (204, 76, 2),
+        (236, 112, 20),
+        (254, 153, 41),
+        (254, 196, 79),
+        (254, 227, 145),
+        (127, 205, 187),
+        (65, 182, 196),
+        (29, 145, 192),
+        (12, 44, 132),
     ],
     "NDWI": [
-        (217, 119, 6),    # Dry surface
-        (250, 204, 21),
-        (103, 232, 249),
-        (14, 165, 233),
-        (30, 64, 175),    # Surface water
+        (153, 52, 4),
+        (217, 95, 14),
+        (254, 153, 41),
+        (254, 196, 79),
+        (255, 255, 191),
+        (199, 233, 180),
+        (127, 205, 187),
+        (65, 182, 196),
+        (44, 127, 184),
+        (37, 52, 148),
     ],
 }
+
+CLOUD_PIXEL_RGBA = (255, 255, 255, 245)  # #FFFFFF Cloudiness
 
 
 def encode_rgba_png(rgba: np.ndarray) -> str:
@@ -162,9 +184,9 @@ def build_pass_rasters(
             rgb_rgba[inside, 3] = 255
     layers["RGB"] = encode_rgba_png(rgb_rgba)
 
-    # 2. Smooth 5-stop bicubic heatmaps for NDVI, NDRE, NDMI, NDWI
-    xp = np.array([0.0, 0.25, 0.50, 0.75, 1.0], dtype=np.float32)
+    # 2. Smooth 10-stop bicubic heatmaps for NDVI, NDRE, NDMI, NDWI
     for name, ramp in INDEX_COLOR_RAMPS.items():
+        xp = np.linspace(0.0, 1.0, num=len(ramp), dtype=np.float32)
         src_arr = np.where(ref_mask, idx[name][pass_t], np.nan).astype(np.float32)
         invalid = ~np.isfinite(src_arr)
         rgba = np.zeros((dst_h, dst_w, 4), dtype=np.uint8)
@@ -196,6 +218,10 @@ def build_pass_rasters(
             rgba[inside, 1] = np.interp(norm, xp, [c[1] for c in ramp]).astype(np.uint8)
             rgba[inside, 2] = np.interp(norm, xp, [c[2] for c in ramp]).astype(np.uint8)
             rgba[inside, 3] = 230
+
+            if np.any(is_cloud_hi):
+                rgba[is_cloud_hi] = CLOUD_PIXEL_RGBA
+
             ranges[name] = [round(vmin, 2), round(vmax, 2)]
 
             sub_vals = np.round(dst_arr[np.ix_(row_idx, col_idx)], 2)

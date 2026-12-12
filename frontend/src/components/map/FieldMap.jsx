@@ -388,12 +388,18 @@ export default function FieldMap({
           {activeIndexMeta && indexOverlayUrl && dynamicRange && (
             <div className="map-legend">
               <div className="legend-title">
-                {activeIndexMeta.key} — 0.1 Decimal Degrees
+                {activeIndexMeta.key} — Index values
               </div>
               <div className="legend-swatches">
                 {activeIndexMeta.swatches.map((hex, i) => {
-                  const stepStart = (dynamicRange[0] + i * 0.1).toFixed(1);
-                  const stepEnd = (dynamicRange[0] + (i + 1) * 0.1).toFixed(1);
+                  const stepSize =
+                    (dynamicRange[1] - dynamicRange[0]) /
+                    activeIndexMeta.swatches.length;
+                  const stepStart = (dynamicRange[0] + i * stepSize).toFixed(2);
+                  const stepEnd = (
+                    dynamicRange[0] +
+                    (i + 1) * stepSize
+                  ).toFixed(2);
                   return (
                     <span
                       key={hex + i}
