@@ -6,7 +6,7 @@ import pandas as pd
 from rasterio.features import shapes
 from rasterio.warp import transform_geom
 from scipy.ndimage import label
-from shapely.geometry import shape as shapely_shape
+from shapely.geometry import mapping, shape as shapely_shape
 
 from ml.features import build_ralstonia_features
 from ml.scorer import get_model_status, score_pixel_passes
@@ -76,11 +76,19 @@ def _build_stress_zones(
     grid_shape: tuple[int, int],
     transform: Any,
     utm_epsg: int,
+    field_geometry: dict[str, Any],
 ) -> tuple[float, float, str, list[dict[str, Any]]]:
-    """Aggregate pixel-level risk into contiguous watch/stressed GeoJSON polygons."""
+    """Aggregate flagged pixels and clip their polygons to the selected field."""
     max_focal_risk = round(float(np.percentile(scored_sub["ralstonia_pct"], 95)), 1)
     stressed_px = scored_sub[scored_sub["ralstonia_pct"] >= 50.0]
     affected_area_pct = round(100.0 * len(stressed_px) / max(len(scored_sub), 1), 1)
+    field_boundary_utm = shapely_shape(
+        transform_geom(
+            "EPSG:4326",
+            f"EPSG:{utm_epsg}",
+            field_geometry,
+        )
+    )
 
     if max_focal_risk >= 60.0 or affected_area_pct >= 10.0:
         status = "stressed"
@@ -106,7 +114,6 @@ def _build_stress_zones(
             .agg(
                 mean_risk_pct=("ralstonia_pct", "mean"),
                 max_risk_pct=("ralstonia_pct", "max"),
-                pixel_count=("ralstonia_pct", "count"),
                 primary_driver=("primary_driver", lambda s: s.mode().iloc[0]),
             )
             .to_dict("index")
@@ -121,7 +128,15 @@ def _build_stress_zones(
             if not stats:
                 continue
 
-            geom_wgs84 = transform_geom(f"EPSG:{utm_epsg}", "EPSG:4326", geom_utm)
+            clipped_utm = shapely_shape(geom_utm).intersection(field_boundary_utm)
+            if clipped_utm.is_empty or clipped_utm.area <= 0:
+                continue
+
+            geom_wgs84 = transform_geom(
+                f"EPSG:{utm_epsg}",
+                "EPSG:4326",
+                mapping(clipped_utm),
+            )
             zone_label = "stressed" if stats["max_risk_pct"] >= 60.0 else "watch"
             center_lat, center_lng = _zone_center(geom_wgs84)
 
@@ -133,7 +148,7 @@ def _build_stress_zones(
                     "zone": zone_label,
                     "mean_risk_pct": round(float(stats["mean_risk_pct"]), 1),
                     "max_risk_pct": round(float(stats["max_risk_pct"]), 1),
-                    "area_m2": int(stats["pixel_count"] * 100),
+                    "area_m2": int(round(clipped_utm.area)),
                     "primary_driver": stats["primary_driver"],
                     "center_lat": center_lat,
                     "center_lng": center_lng,
@@ -262,6 +277,7 @@ def run_sentinel2_analysis(
                         grid_shape=cube["shape"],
                         transform=transform,
                         utm_epsg=utm_epsg,
+                        field_geometry=geojson_poly,
                     )
                 )
 
