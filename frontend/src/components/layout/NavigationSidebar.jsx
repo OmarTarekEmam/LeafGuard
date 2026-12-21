@@ -1,4 +1,5 @@
 import { LayoutDashboard, LogOut, Map } from "lucide-react";
+import { DEMO_CREDENTIALS } from "../../constants/auth";
 
 export default function NavigationSidebar({ activeView, onNavigate, onLogout, logoutError }) {
   return (
@@ -29,22 +30,16 @@ export default function NavigationSidebar({ activeView, onNavigate, onLogout, lo
           <LayoutDashboard size={18} />
           Satellite analysis
         </button>
-        <button
-          type="button"
-          className="nav__link nav__link--logout"
-          onClick={onLogout}
-          aria-label="Log out"
-          title="Log out"
-        >
-          <LogOut size={18} />
-          <span>Log out</span>
-        </button>
       </nav>
 
       {logoutError && <p className="sidebar__error" role="alert">{logoutError}</p>}
 
       <div className="sidebar__user">
-        <p className="sidebar__status">Signed in · Static demo account</p>
+        <p className="sidebar__email">{DEMO_CREDENTIALS.email}</p>
+        <button className="sidebar__logout" type="button" onClick={onLogout}>
+          <LogOut size={16} />
+          Log out
+        </button>
       </div>
     </aside>
   );

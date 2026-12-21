@@ -76,7 +76,11 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
       ) : (
         <section className="fields-grid" aria-label="Saved fields">
           {fields.map((field) => (
-            <article className="field-card" key={field.id}>
+            <article
+              className="field-card"
+              key={field.id}
+              onClick={() => onOpenField(field)}
+            >
               <header className="field-card__head">
                 <div>
                   <h2 className="field-card__title">{field.name} · {field.crop}</h2>
@@ -89,7 +93,10 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
                   className="icon-btn field-card__delete"
                   title={`Delete ${field.name}`}
                   aria-label={`Delete ${field.name}`}
-                  onClick={() => confirmDeleteField(field)}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    confirmDeleteField(field);
+                  }}
                 >
                   <Trash2 size={16} />
                 </button>
@@ -98,7 +105,10 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
               <button
                 type="button"
                 className="btn btn--light btn--small field-card__button"
-                onClick={() => onOpenField(field)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpenField(field);
+                }}
               >
                 Open field
               </button>
