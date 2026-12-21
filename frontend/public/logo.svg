@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+  <defs>
+    <linearGradient id="leafLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8dc05a"/>
+      <stop offset="1" stop-color="#4c8a3c"/>
+    </linearGradient>
+    <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b8a70"/>
+      <stop offset="1" stop-color="#244f40"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="52" rx="54" ry="16" fill="none" stroke="#9dbd9f" stroke-width="0.8" transform="rotate(-12 60 52)"/>
+  <path d="M16 50C14 24 36 8 62 12C66 38 48 62 22 60Z" fill="url(#leafLight)"/>
+  <path d="M22 56C32 40 44 28 58 18" fill="none" stroke="#e6f3d8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M58 40C56 14 78 2 106 6C110 32 92 54 66 54Z" fill="url(#leafDark)"/>
+  <path d="M66 48C78 36 90 24 100 12" fill="none" stroke="#bfe0cf" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="68" cy="64" r="13" fill="none" stroke="#2a6652" stroke-width="7"/>
+  <path d="M78 74L92 90" stroke="#2a6652" stroke-width="8" stroke-linecap="round"/>
+</svg>

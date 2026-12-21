@@ -1076,7 +1076,15 @@ button.index-card.active-layer .index-label {
   font-weight: 600;
 }
 .leafguard-field-boundary {
-  cursor: default !important;
+  cursor: grab !important;
+}
+
+.leaflet-container.leaflet-dragging .leafguard-field-boundary {
+  cursor: grabbing !important;
+}
+
+.leaflet-container.leaflet-pm-draw-enabled {
+  cursor: crosshair;
 }
 
 .leaflet-container.leaflet-dragging .leaflet-grab {

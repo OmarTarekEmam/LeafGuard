@@ -1,9 +1,12 @@
-export default function Topbar({ liveAreaHa, activePass }) {
+export default function Topbar({ liveAreaHa, activePass, fieldName }) {
   return (
     <header className="topbar">
-      <h1>Dashboard</h1>
+      <div className="topbar-title">
+        <h1>Satellite</h1>
+        <p>{fieldName}</p>
+      </div>
       <div className="pass-meta">
-        Field Area: <strong>{liveAreaHa.toFixed(2)} ha</strong>
+        Area: <strong>{liveAreaHa.toFixed(2)} ha</strong>
         {activePass && (
           <>
             {" "}

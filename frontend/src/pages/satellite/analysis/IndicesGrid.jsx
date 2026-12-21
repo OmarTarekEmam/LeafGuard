@@ -1,4 +1,4 @@
-import { INDEX_CARDS } from "../../constants/indices";
+import { INDEX_CARDS } from "../../../constants/indices";
 
 export default function IndicesGrid({
   activePass,

@@ -38,6 +38,9 @@ export default function FieldMap({
   zoomTrigger,
   setZoomTrigger,
   focusTarget,
+  focusBounds,
+  showFocusTarget = false,
+  geometryToolsEnabled = true,
   activePass,
   activeLayer,
   opacity,
@@ -170,6 +173,8 @@ export default function FieldMap({
           fitTrigger={fitTrigger}
           zoomTrigger={zoomTrigger}
           focusTarget={focusTarget}
+          focusBounds={focusBounds}
+          geometryToolsEnabled={geometryToolsEnabled}
           measureMode={measureMode}
           onMeasureClick={handleMeasureClick}
           onMeasureClear={handleMeasureClear}
@@ -180,6 +185,19 @@ export default function FieldMap({
           activeLayerRef={activeLayerRef}
           showCloudsRef={showCloudsRef}
         />
+
+        {showFocusTarget && focusTarget && (
+          <CircleMarker
+            center={[focusTarget.lat, focusTarget.lng]}
+            radius={7}
+            pathOptions={{
+              color: "#ffffff",
+              weight: 3,
+              fillColor: "#2f7ff0",
+              fillOpacity: 1,
+            }}
+          />
+        )}
 
         {indexOverlayUrl && overlayBounds && (
           <ImageOverlay
@@ -292,7 +310,7 @@ export default function FieldMap({
           {drawTool === "Polygon" &&
             "Click points around your field · Double-click or click first point to finish · Backspace to undo"}
           {drawTool === "Rectangle" &&
-            "Click and drag on the map to draw a field box · Esc to cancel"}
+            "Click one corner, move to size the field box, then click to finish · Esc to cancel"}
           {drawTool === "Edit" &&
             "Drag white corner handles or midpoints to reshape · Click a corner to remove it"}
           {measureMode &&
@@ -301,25 +319,26 @@ export default function FieldMap({
       )}
 
       <div className="map-tool-stack">
-        <div className="tool-stack-group">
-          <button
-            type="button"
-            className={`stack-btn ${drawTool === "Polygon" ? "active" : ""}`}
-            title="Draw custom field polygon"
-            onClick={() => setDrawTool(drawTool === "Polygon" ? null : "Polygon")}
-          >
-            <Pentagon size={16} />
-          </button>
-          <button
-            type="button"
-            className={`stack-btn ${drawTool === "Rectangle" ? "active" : ""}`}
-            title="Draw rectangular field box"
-            onClick={() => setDrawTool(drawTool === "Rectangle" ? null : "Rectangle")}
-          >
-            <Square size={16} />
-          </button>
-          {geometry && (
-            <>
+        {geometryToolsEnabled && (
+          <div className="tool-stack-group">
+            <button
+              type="button"
+              className={`stack-btn ${drawTool === "Polygon" ? "active" : ""}`}
+              title="Draw custom field polygon"
+              onClick={() => setDrawTool(drawTool === "Polygon" ? null : "Polygon")}
+            >
+              <Pentagon size={16} />
+            </button>
+            <button
+              type="button"
+              className={`stack-btn ${drawTool === "Rectangle" ? "active" : ""}`}
+              title="Draw rectangular field box"
+              onClick={() => setDrawTool(drawTool === "Rectangle" ? null : "Rectangle")}
+            >
+              <Square size={16} />
+            </button>
+            {geometry && (
+              <>
               <button
                 type="button"
                 className={`stack-btn ${drawTool === "Edit" ? "active" : ""}`}
@@ -336,9 +355,10 @@ export default function FieldMap({
               >
                 <Trash2 size={15} />
               </button>
-            </>
-          )}
-        </div>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="tool-stack-group">
           <button

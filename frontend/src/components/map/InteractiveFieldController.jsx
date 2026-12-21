@@ -13,6 +13,8 @@ export default function InteractiveFieldController({
   fitTrigger,
   zoomTrigger,
   focusTarget,
+  focusBounds,
+  geometryToolsEnabled,
   measureMode,
   onMeasureClick,
   onMeasureClear,
@@ -84,6 +86,7 @@ export default function InteractiveFieldController({
         weight: 3.5,
         fillColor: "#ffffff",
         fillOpacity: 0.02,
+        interactive: geometryToolsEnabled,
       }).addTo(map);
 
       const syncFromLeaflet = () => {
@@ -103,7 +106,7 @@ export default function InteractiveFieldController({
 
       polyLayerRef.current = polygon;
     }
-  }, [geometry, map, onGeometryChange, onLiveAreaChange]);
+  }, [geometry, geometryToolsEnabled, map, onGeometryChange, onLiveAreaChange]);
 
   useEffect(() => {
     if (fitTrigger > 0 && polyLayerRef.current) {
@@ -119,6 +122,12 @@ export default function InteractiveFieldController({
       map.flyTo([focusTarget.lat, focusTarget.lng], 19, { duration: 0.8 });
     }
   }, [focusTarget, map]);
+
+  useEffect(() => {
+    if (focusBounds?.length === 2) {
+      map.fitBounds(focusBounds, { padding: [40, 40], maxZoom: 17 });
+    }
+  }, [focusBounds, map]);
 
   useEffect(() => {
     if (!zoomTrigger) return;
@@ -271,6 +280,10 @@ export default function InteractiveFieldController({
       polyLayerRef.current.pm.disable();
     }
 
+    if (!geometryToolsEnabled) {
+      return;
+    }
+
     if (drawTool) {
       map.doubleClickZoom.disable();
     } else {
@@ -308,7 +321,7 @@ export default function InteractiveFieldController({
         snappable: true,
       });
     }
-  }, [drawTool, geometry, map]);
+  }, [drawTool, geometry, geometryToolsEnabled, map]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {

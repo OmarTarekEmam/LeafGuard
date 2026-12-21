@@ -32,67 +32,78 @@ export default function FieldControls({
   checkingModel,
   onRefreshModel,
   error,
+  mode = "analysis",
+  fieldName,
+  setFieldName,
+  onSaveField,
+  onCancel,
 }) {
+  const canEditBoundary = mode !== "satellite";
+  const isPersistingMode = mode === "create" || mode === "edit";
+
   return (
     <section className="controls-card">
-      <div className="control-row">
-        <div className="control-label">
-          <MapPin size={16} />
-          <span>Select Field</span>
+      {canEditBoundary && (
+        <div className="control-row">
+          <div className="control-label">
+            <MapPin size={16} />
+            <span>{mode === "create" ? "Field Boundary" : "Edit Boundary"}</span>
+          </div>
+          <div className="field-selector-group">
+            <button
+              type="button"
+              className={`mode-btn ${drawTool === "Polygon" ? "active" : ""}`}
+              onClick={() => setDrawTool(drawTool === "Polygon" ? null : "Polygon")}
+            >
+              <Pentagon size={15} />
+              Draw Polygon
+            </button>
+            <button
+              type="button"
+              className={`mode-btn ${drawTool === "Rectangle" ? "active" : ""}`}
+              onClick={() => setDrawTool(drawTool === "Rectangle" ? null : "Rectangle")}
+            >
+              <Square size={15} />
+              Draw Rectangle
+            </button>
+            {geometry && (
+              <>
+                <button
+                  type="button"
+                  className={`mode-btn ${drawTool === "Edit" ? "active" : ""}`}
+                  onClick={() => setDrawTool(drawTool === "Edit" ? null : "Edit")}
+                >
+                  <Edit3 size={15} />
+                  Edit Shape
+                </button>
+                <button
+                  type="button"
+                  className="mode-btn danger-btn"
+                  onClick={onClearField}
+                >
+                  <Trash2 size={15} />
+                  Clear
+                </button>
+              </>
+            )}
+            <span className="or-divider">or</span>
+            <input
+              type="text"
+              className="text-input coords-input"
+              value={coordsText}
+              onChange={(e) => onCoordsChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") onApplyCoords();
+              }}
+              placeholder="e.g. 31.0436° N 30.4870° E"
+              aria-label="Field coordinates"
+            />
+            <button type="button" className="mode-btn" onClick={onApplyCoords}>
+              Go
+            </button>
+          </div>
         </div>
-        <div className="field-selector-group">
-          <button
-            type="button"
-            className={`mode-btn ${drawTool === "Polygon" ? "active" : ""}`}
-            onClick={() => setDrawTool(drawTool === "Polygon" ? null : "Polygon")}
-          >
-            <Pentagon size={15} />
-            Draw Polygon
-          </button>
-          <button
-            type="button"
-            className={`mode-btn ${drawTool === "Rectangle" ? "active" : ""}`}
-            onClick={() => setDrawTool(drawTool === "Rectangle" ? null : "Rectangle")}
-          >
-            <Square size={15} />
-            Draw Rectangle
-          </button>
-          {geometry && (
-            <>
-              <button
-                type="button"
-                className={`mode-btn ${drawTool === "Edit" ? "active" : ""}`}
-                onClick={() => setDrawTool(drawTool === "Edit" ? null : "Edit")}
-              >
-                <Edit3 size={15} />
-                Edit Shape
-              </button>
-              <button
-                type="button"
-                className="mode-btn danger-btn"
-                onClick={onClearField}
-              >
-                <Trash2 size={15} />
-                Clear
-              </button>
-            </>
-          )}
-          <span className="or-divider">or</span>
-          <input
-            type="text"
-            className="text-input coords-input"
-            value={coordsText}
-            onChange={(e) => onCoordsChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") onApplyCoords();
-            }}
-            placeholder="e.g. 31.0436° N 30.4870° E"
-          />
-          <button type="button" className="mode-btn" onClick={onApplyCoords}>
-            Go
-          </button>
-        </div>
-      </div>
+      )}
 
       <div className="control-row">
         <div className="control-label">
@@ -110,26 +121,53 @@ export default function FieldControls({
         </div>
       </div>
 
+      {isPersistingMode && (
+        <div className="control-row">
+          <label className="control-label" htmlFor="field-name-input">
+            <MapPin size={16} />
+            <span>Field name</span>
+          </label>
+          <div className="inline-control">
+            <input
+              id="field-name-input"
+              type="text"
+              className="text-input field-name-input"
+              value={fieldName}
+              maxLength={40}
+              onChange={(event) => setFieldName(event.target.value)}
+              placeholder="Field name"
+            />
+          </div>
+        </div>
+      )}
+
       <div className="control-row">
         <div className="control-label">
           <Calendar size={16} />
           <span>Select Date Planted</span>
         </div>
         <div className="inline-control">
-          <input
-            type="date"
-            className="date-input"
-            value={plantingDate}
-            max={new Date().toISOString().split("T")[0]}
-            onChange={(e) => setPlantingDate(e.target.value)}
-          />
+          {mode === "satellite" ? (
+            <input type="date" className="date-input" value={plantingDate} disabled readOnly />
+          ) : (
+            <input
+              type="date"
+              className="date-input"
+              value={plantingDate}
+              max={new Date().toISOString().split("T")[0]}
+              onChange={(e) => setPlantingDate(e.target.value)}
+            />
+          )}
           <span className="helper-note">
-            Compares four indices from planting date to latest pass
+            {mode === "satellite"
+              ? "Use Edit field to change the planting date"
+              : "Compares four indices from planting date to latest pass"}
           </span>
         </div>
       </div>
 
-      <div className="analyze-row">
+      {mode === "analysis" || mode === "satellite" ? (
+        <div className="analyze-row">
         <button
           type="button"
           className="analyze-btn"
@@ -188,7 +226,22 @@ export default function FieldControls({
             <RefreshCw size={13} className={checkingModel ? "spin" : ""} />
           </button>
         </div>
-      </div>
+        </div>
+      ) : (
+        <div className="analyze-row field-save-row">
+          <button
+            type="button"
+            className="analyze-btn"
+            onClick={onSaveField}
+            disabled={loading}
+          >
+            {mode === "create" ? "Done — view satellite" : "Save changes"}
+          </button>
+          <button type="button" className="mode-btn" onClick={onCancel}>
+            Cancel
+          </button>
+        </div>
+      )}
 
       {error && <div className="error-banner">{error}</div>}
     </section>

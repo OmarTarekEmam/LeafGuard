@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Cloud } from "lucide-react";
-import { formatLongDate, formatShortDate } from "../../utils/dateUtils";
+import { formatLongDate, formatShortDate } from "../../../utils/dateUtils";
 
 export default function PassTimeline({
   analysis,
