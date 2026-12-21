@@ -4,7 +4,7 @@ export default function Sidebar({ activeView, onNavigate, onLogout, logoutError 
   return (
     <aside className="sidebar">
       <div className="brand">
-        <span className="brand__mark"><img src="/logo.svg" alt="" /></span>
+        <span className="brand__mark"><img src="/logo.png" alt="" /></span>
         <div>
           <span className="brand__name">LeafGuard</span>
           <span className="brand__tag">FIELD MONITORING</span>

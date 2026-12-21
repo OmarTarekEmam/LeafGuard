@@ -24,7 +24,7 @@ export default function LoginPage({ onLogin }) {
   return (
     <main className="login-page">
       <section className="login-card" aria-labelledby="login-title">
-        <img className="login-logo" src="/logo.svg" alt="" />
+        <img className="login-logo" src="/logo.png" alt="" />
         <p className="login-eyebrow">LEAFGUARD FIELD MONITORING</p>
         <h1 className="login-title" id="login-title">Welcome back</h1>
         <p className="login-subtitle">Log in to continue to your fields.</p>
