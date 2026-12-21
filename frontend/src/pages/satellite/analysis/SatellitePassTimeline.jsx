@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, Cloud } from "lucide-react";
 import { formatLongDate, formatShortDate } from "../../../utils/dateUtils";
 
-export default function PassTimeline({
+export default function SatellitePassTimeline({
   analysis,
   activePass,
   plantingDate,

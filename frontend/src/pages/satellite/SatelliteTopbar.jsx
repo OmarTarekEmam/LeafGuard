@@ -1,8 +1,8 @@
-export default function Topbar({ liveAreaHa, activePass, fieldName }) {
+export default function SatelliteTopbar({ liveAreaHa, activePass, fieldName }) {
   return (
     <header className="topbar">
       <div className="topbar-title">
-        <h1>Satellite</h1>
+        <h1>Satellite analysis</h1>
         <p>{fieldName}</p>
       </div>
       <div className="pass-meta">

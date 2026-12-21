@@ -13,7 +13,7 @@ import {
 } from "../utils/sweetAlert";
 import { DEMO_CREDENTIALS } from "../constants/auth";
 
-import Sidebar from "../components/layout/Sidebar";
+import NavigationSidebar from "../components/layout/NavigationSidebar";
 import LoginPage from "../pages/login/LoginPage";
 import FieldsPage from "../pages/fields/FieldsPage";
 import FieldEditorPage from "../pages/field-editor/FieldEditorPage";
@@ -64,7 +64,7 @@ function loadSavedFields() {
   }
 }
 
-export default function App() {
+export default function LeafGuardApp() {
   const timelineRef = useRef(null);
 
   const [initialFields] = useState(loadSavedFields);
@@ -531,7 +531,7 @@ export default function App() {
           : ""
       }`}
     >
-      <Sidebar
+      <NavigationSidebar
         activeView={activeView === "create" ? "fields" : activeView}
         onNavigate={handleNavigate}
         onLogout={handleLogout}

@@ -55,7 +55,7 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
     <section className="fields-page view-enter">
       <header className="page-head">
         <div>
-          <h1 className="page-head__title">My fields</h1>
+          <h1 className="page-head__title">Field overview</h1>
           <p className="page-head__text">Choose a saved field to open its satellite dashboard.</p>
         </div>
         <span className="pill-count">

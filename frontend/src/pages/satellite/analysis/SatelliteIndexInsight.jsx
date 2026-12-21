@@ -17,7 +17,7 @@ const INDEX_DETAILS = {
   },
 };
 
-export default function IndexInsight({ activeLayer, isRalstoniaRun }) {
+export default function SatelliteIndexInsight({ activeLayer, isRalstoniaRun }) {
   const detail = INDEX_DETAILS[activeLayer];
   if (!detail) {
     return (

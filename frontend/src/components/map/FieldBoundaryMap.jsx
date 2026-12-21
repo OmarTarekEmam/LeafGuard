@@ -24,9 +24,9 @@ import {
 } from "lucide-react";
 import { INDEX_CARDS } from "../../constants/indices";
 import { formatLongDate } from "../../utils/dateUtils";
-import InteractiveFieldController from "./InteractiveFieldController";
+import FieldBoundaryController from "./FieldBoundaryController";
 
-export default function FieldMap({
+export default function FieldBoundaryMap({
   geometry,
   onGeometryChange,
   onLiveAreaChange,
@@ -164,7 +164,7 @@ export default function FieldMap({
           />
         )}
 
-        <InteractiveFieldController
+        <FieldBoundaryController
           geometry={geometry}
           onGeometryChange={onGeometryChange}
           onLiveAreaChange={onLiveAreaChange}

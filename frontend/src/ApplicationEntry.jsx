@@ -6,11 +6,11 @@ import './styles/global.css'
 async function bootstrap() {
   globalThis.L = L
   await import('@geoman-io/leaflet-geoman-free')
-  const { default: App } = await import('./app/App.jsx')
+  const { default: LeafGuardApp } = await import('./app/LeafGuardApp.jsx')
 
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <App />
+      <LeafGuardApp />
     </StrictMode>,
   )
 }

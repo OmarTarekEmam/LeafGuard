@@ -4,7 +4,7 @@ import * as L from "leaflet";
 import { classifyPixelCover } from "../../utils/spectralUtils";
 import { computeAreaHectares } from "../../utils/geoUtils";
 
-export default function InteractiveFieldController({
+export default function FieldBoundaryController({
   geometry,
   onGeometryChange,
   onLiveAreaChange,

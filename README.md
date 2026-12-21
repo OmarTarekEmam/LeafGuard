@@ -55,7 +55,7 @@ VITE_API_BASE=http://127.0.0.1:8000
 
 The frontend opens at a static demo login. Use `dan@dan.com` with password
 `123`. Sign-in and sign-out require confirmation; this is a demo-only gate, not
-production authentication. After signing in, use **My fields** to create or
+production authentication. After signing in, use **Field overview** to create or
 select a field, then open its satellite dashboard. Field boundaries and
 planting dates are stored in the browser. See [frontend/README.md](frontend/README.md)
 for the field workflow and source layout.

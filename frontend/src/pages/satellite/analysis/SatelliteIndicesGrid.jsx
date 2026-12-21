@@ -1,6 +1,6 @@
 import { INDEX_CARDS } from "../../../constants/indices";
 
-export default function IndicesGrid({
+export default function SatelliteIndicesGrid({
   activePass,
   activeLayer,
   isCloudyPass,

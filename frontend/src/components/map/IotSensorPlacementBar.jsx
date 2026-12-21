@@ -1,6 +1,6 @@
 import { Radio } from "lucide-react";
 
-export default function IotPlacementBar({ sensorPins, onSelectPin }) {
+export default function IotSensorPlacementBar({ sensorPins, onSelectPin }) {
   if (!sensorPins?.length) return null;
 
   return (

@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { LocateFixed, Search } from "lucide-react";
-import FieldControls from "../../components/controls/FieldControls";
-import FieldMap from "../../components/map/FieldMap";
+import FieldAnalysisControls from "../../components/controls/FieldAnalysisControls";
+import FieldBoundaryMap from "../../components/map/FieldBoundaryMap";
 import { computeAreaHectares, parseCoordinateInput } from "../../utils/geoUtils";
 import {
   confirmAction,
@@ -231,7 +231,7 @@ export default function FieldEditorPage({ fields, onCancel, onSave }) {
         <button type="button" className="btn btn--light" onClick={cancelDraft}>Back to fields</button>
       </header>
 
-      <FieldControls
+      <FieldAnalysisControls
         mode="create"
         geometry={geometry}
         drawTool={drawTool}
@@ -274,7 +274,7 @@ export default function FieldEditorPage({ fields, onCancel, onSave }) {
           </form>
         </div>
 
-        <FieldMap
+        <FieldBoundaryMap
           geometry={geometry}
           onGeometryChange={syncGeometry}
           onLiveAreaChange={setLiveAreaHa}

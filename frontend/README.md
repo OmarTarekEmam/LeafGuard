@@ -22,12 +22,12 @@ Successful sign-in and sign-out both require confirmation. This frontend-only ga
 
 ## Field workflow
 
-- **My fields** lists saved fields and is the landing page after sign-in.
+- **Field overview** lists saved fields and is the landing page after sign-in.
 - **Create field** accepts map drawing or typed coordinates, then saves the field and opens its satellite view.
-- **Satellite** shows analysis controls and indices for the selected field. Use **Edit field** to update its boundary or planting date.
+- **Satellite analysis** shows analysis controls and indices for the selected field. Use **Edit field** to update its boundary or planting date.
 - Confirmations protect field deletion, edit saves, and discarding unsaved changes.
 
-The sidebar fills the page height on desktop Satellite and field-creation views. It switches to a compact navigation layout on narrow screens.
+The sidebar fills the page height on desktop satellite-analysis and field-creation views. It switches to a compact navigation layout on narrow screens.
 
 ## Source layout
 

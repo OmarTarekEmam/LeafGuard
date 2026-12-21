@@ -8,13 +8,13 @@ import {
   Plus,
   Sun,
 } from "lucide-react";
-import FieldControls from "../../components/controls/FieldControls";
-import IotPlacementBar from "../../components/map/IotPlacementBar";
-import FieldMap from "../../components/map/FieldMap";
-import IndexInsight from "./analysis/IndexInsight";
-import IndicesGrid from "./analysis/IndicesGrid";
-import PassTimeline from "./analysis/PassTimeline";
-import Topbar from "./Topbar";
+import FieldAnalysisControls from "../../components/controls/FieldAnalysisControls";
+import IotSensorPlacementBar from "../../components/map/IotSensorPlacementBar";
+import FieldBoundaryMap from "../../components/map/FieldBoundaryMap";
+import SatelliteIndexInsight from "./analysis/SatelliteIndexInsight";
+import SatelliteIndicesGrid from "./analysis/SatelliteIndicesGrid";
+import SatellitePassTimeline from "./analysis/SatellitePassTimeline";
+import SatelliteTopbar from "./SatelliteTopbar";
 import { computeNextPassFromTimeline } from "../../utils/dateUtils";
 import { extractSensorPins } from "../../utils/spectralUtils";
 
@@ -83,9 +83,9 @@ export default function SatellitePage({
 
   return (
     <div className="satellite-dashboard">
-      <Topbar liveAreaHa={field.areaHa} activePass={activePass} fieldName={field.name} />
+      <SatelliteTopbar liveAreaHa={field.areaHa} activePass={activePass} fieldName={field.name} />
 
-      <FieldControls
+      <FieldAnalysisControls
         mode={isEditing ? "edit" : "satellite"}
         geometry={field.geometry}
         drawTool={drawTool}
@@ -236,7 +236,7 @@ export default function SatellitePage({
         </div>
 
         {isRalstoniaRun && (
-          <IotPlacementBar
+          <IotSensorPlacementBar
             sensorPins={resolvedSensorPins}
             onSelectPin={(pin) => actions.setFocusTarget({
               lat: pin.lat,
@@ -246,7 +246,7 @@ export default function SatellitePage({
           />
         )}
 
-        <FieldMap
+        <FieldBoundaryMap
           geometry={field.geometry}
           onGeometryChange={actions.onGeometryChange}
           onLiveAreaChange={actions.onLiveAreaChange}
@@ -273,7 +273,7 @@ export default function SatellitePage({
           onDownloadLayer={actions.onDownloadLayer}
         />
 
-        <PassTimeline
+        <SatellitePassTimeline
           analysis={analysis}
           activePass={activePass}
           plantingDate={field.plantingDate}
@@ -284,7 +284,7 @@ export default function SatellitePage({
       </section>
 
       <section className="satellite-index-section" aria-label="Satellite indices">
-        <IndicesGrid
+        <SatelliteIndicesGrid
           activePass={activePass}
           activeLayer={activeLayer}
           isCloudyPass={isCloudyPass}
@@ -294,7 +294,7 @@ export default function SatellitePage({
           onToggleLayer={actions.onToggleLayer}
         />
         {activePass && (
-          <IndexInsight activeLayer={activeLayer} isRalstoniaRun={isRalstoniaRun} />
+          <SatelliteIndexInsight activeLayer={activeLayer} isRalstoniaRun={isRalstoniaRun} />
         )}
       </section>
     </div>

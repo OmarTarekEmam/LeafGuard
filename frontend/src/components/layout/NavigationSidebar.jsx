@@ -1,6 +1,6 @@
 import { LayoutDashboard, LogOut, Map } from "lucide-react";
 
-export default function Sidebar({ activeView, onNavigate, onLogout, logoutError }) {
+export default function NavigationSidebar({ activeView, onNavigate, onLogout, logoutError }) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -12,14 +12,14 @@ export default function Sidebar({ activeView, onNavigate, onLogout, logoutError 
       </div>
 
       <nav className="nav">
-        <p className="nav__label">MONITOR</p>
+        <p className="nav__label">FIELD MANAGEMENT</p>
         <button
           type="button"
           className={`nav__link ${activeView === "fields" ? "is-active" : ""}`}
           onClick={() => onNavigate("fields")}
         >
           <Map size={18} />
-          My fields
+          Field overview
         </button>
         <button
           type="button"
@@ -27,7 +27,7 @@ export default function Sidebar({ activeView, onNavigate, onLogout, logoutError 
           onClick={() => onNavigate("satellite")}
         >
           <LayoutDashboard size={18} />
-          Satellite
+          Satellite analysis
         </button>
         <button
           type="button"
