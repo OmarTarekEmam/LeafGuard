@@ -56,6 +56,13 @@ body {
   backdrop-filter: blur(16px);
 }
 
+.app--full-height-sidebar .sidebar {
+  align-self: stretch;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .brand {
   display: flex;
   align-items: center;

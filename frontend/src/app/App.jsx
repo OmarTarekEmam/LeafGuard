@@ -145,13 +145,21 @@ export default function App() {
     if (isAuthenticated) refreshModelAvailability();
   }, [isAuthenticated, refreshModelAvailability]);
 
-  const handleLogin = (email, password) => {
+  const handleLogin = async (email, password) => {
     if (
       email.trim().toLowerCase() !== DEMO_CREDENTIALS.email ||
       password !== DEMO_CREDENTIALS.password
     ) {
       return "The username or password is incorrect.";
     }
+
+    const confirmation = await confirmAction({
+      title: "Sign in?",
+      text: "Continue to your LeafGuard fields?",
+      confirmButtonText: "Sign in",
+      cancelButtonText: "Cancel",
+    });
+    if (!confirmation.isConfirmed) return "";
 
     try {
       window.localStorage.setItem("leafguard.session", DEMO_CREDENTIALS.email);
@@ -516,7 +524,13 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div
+      className={`app ${
+        activeView === "satellite" || activeView === "create"
+          ? "app--full-height-sidebar"
+          : ""
+      }`}
+    >
       <Sidebar
         activeView={activeView === "create" ? "fields" : activeView}
         onNavigate={handleNavigate}
