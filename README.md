@@ -136,26 +136,63 @@ The saved result is under `sentinel2_image.details.dashboard_result`, including
 Freshness is based on the age of the latest clear pass. A successful check can
 still leave a field marked stale if recent imagery is cloudy or unavailable.
 
-## Sharing data with teammates
+## Database structure
 
-For a shared workspace, use one accessible LeafGuard backend and PostgreSQL
-instance with PostGIS. Point each frontend's `VITE_API_BASE` at the shared API.
-The team then sees the same database records according to account permissions.
-Alternatively, each developer can run a backend connected to the same database
-through a secure network connection.
+The base schema is in `backend/db/leafguard_schema_v3.sql`. Running
+`setup_auth.py` also applies the authentication migrations.
 
-For a deployed frontend, configure the allowed CORS origins in
-`backend/main.py` and use HTTPS. The default CORS settings allow local
-development origins.
+| Table | Purpose |
+|---|---|
+| `tech_team` | Administrator accounts |
+| `inspector` | Inspector accounts |
+| `auth_session` | Hashed session tokens and expiration times |
+| `inspector_field` | Inspector-to-field assignments |
+| `field` | Field names, boundaries, planting dates and creator references |
+| `sentinel2_image` | Satellite analysis history in `details.dashboard_result`, plus the last check time |
+| `zone` | Optional monitoring areas within fields |
 
-Git includes the schema and Docker Compose configuration. Docker volumes and
-their records stay on the host. To transfer existing records, back up and
-restore the database using PostgreSQL tools, with PostGIS installed on the
-destination. Keep backups and connection credentials private. The Compose
-file uses the published `postgis/postgis:16-3.4` image, which Docker can pull
-automatically.
+The base schema also defines `iot_device`, `sensor_metric`,
+`sensor_reading`, `stress_patch`, `zone_index`, `risk_rule`,
+`risk_score`, `alert`, `alert_recipient`, `inspector_zone`,
+`inspection`, `report` and `password_reset` for additional monitoring
+and record types. Some of these tables are reserved for future workflows.
 
-### Optional Ralstonia model
+Each `sentinel2_image` row links to a field through `field_id`. Its
+`details` contains saved passes, timeline and `checked_at`. Inspectors
+are linked to fields through `inspector_field`. Administrators have access
+to all fields.
+
+## Docker database setup
+
+Install Docker Desktop and make sure Docker is running. The Compose file
+`backend/docker-compose.yml` starts PostgreSQL 16 with PostGIS using
+`postgis/postgis:16-3.4`. It stores data in the named volume
+`leafguard_data`.
+
+1. Create `backend/.env` using the example settings above. Choose your own
+   password and match the port and credentials in `DATABASE_URL`.
+2. From the project root, start the database and check its status
+
+   ```powershell
+   cd backend
+   docker compose up -d
+   docker compose ps
+   ```
+
+3. Once the database is healthy, initialize the administrator using step 3
+   above. For an existing installation, use the migration command instead.
+4. To inspect logs or stop the database
+
+   ```powershell
+   docker compose logs db
+   docker compose stop
+   ```
+
+The base SQL runs on the first startup of a new volume. Restarting the
+container preserves data. Avoid `docker compose down -v` unless you
+intend to delete the database volume and its records.
+
+## Optional Ralstonia model
 
 The spectral-indices analysis works without a trained model. The Ralstonia
 machine-learning mode is unavailable until a compatible
