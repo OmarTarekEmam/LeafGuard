@@ -191,12 +191,14 @@ def run_sentinel2_analysis(
     crop_type: str = "potato",
     field_id: str = "field_1",
     model_mode: str = "auto",
+    start_date: str | None = None,
 ) -> dict[str, Any]:
     """Orchestrate Sentinel-2 fetch, spectral indices, ML risk scoring, and map overlays."""
     cube = fetch_sentinel2_cube(
         geojson_poly=geojson_poly,
         utm_epsg=utm_epsg,
         planting_date=planting_date,
+        start_date=start_date,
     )
 
     transform = cube["transform"]

@@ -17,6 +17,7 @@ import SatellitePassTimeline from "./analysis/SatellitePassTimeline";
 import SatelliteTopbar from "./SatelliteTopbar";
 import { computeNextPassFromTimeline } from "../../utils/dateUtils";
 import { extractSensorPins } from "../../utils/spectralUtils";
+import { fieldFreshness } from "../../utils/fieldFreshness";
 
 export default function SatellitePage({
   field,
@@ -32,6 +33,10 @@ export default function SatellitePage({
     data: analysis,
   } = analysisState;
   const isRalstoniaRun = analysis?.active_model_mode === "ralstonia_ml";
+  const latestClear = analysis
+    ? [...(analysis.passes || [])].reverse().find((pass) => !pass.is_cloudy)?.date
+    : field.latestClearPassDate;
+  const freshness = fieldFreshness(latestClear);
   const isCloudyPass = Boolean(activePass?.is_cloudy);
   const cloudPctValue = activePass?.cloud_pct ?? 0;
   const nextImageDate = useMemo(
@@ -84,6 +89,18 @@ export default function SatellitePage({
   return (
     <div className="satellite-dashboard">
       <SatelliteTopbar liveAreaHa={field.areaHa} activePass={activePass} fieldName={field.name} />
+      {freshness.stale && !isEditing && (
+        <aside className="field-freshness-warning" role="status">
+          <AlertTriangle size={20} aria-hidden="true" />
+          <div>
+            <strong>Field imagery needs an update</strong>
+            <p>{freshness.message} Run analysis to check for newer satellite passes.</p>
+          </div>
+          <button type="button" className="btn btn--light" disabled={loading} onClick={actions.onAnalyze}>
+            {loading ? "Checking…" : "Update analysis"}
+          </button>
+        </aside>
+      )}
 
       <FieldAnalysisControls
         mode={isEditing ? "edit" : "satellite"}

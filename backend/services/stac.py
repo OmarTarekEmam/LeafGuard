@@ -12,15 +12,19 @@ from rasterio.warp import transform_geom
 STAC_URL = "https://planetarycomputer.microsoft.com/api/stac/v1"
 BANDS = ["B02", "B03", "B04", "B05", "B08", "B11", "SCL"]
 
+class NoScenesFound(ValueError):
+    pass
+
 
 def fetch_sentinel2_cube(
     geojson_poly: dict[str, Any],
     utm_epsg: int,
     planting_date: str,
+    start_date: str | None = None,
 ) -> dict[str, Any]:
     """Query Planetary Computer Sentinel-2 L2A scenes and load BOA-calibrated reflectance."""
     today_str = datetime.now(timezone.utc).date().isoformat()
-    date_range = f"{planting_date}/{today_str}"
+    date_range = f"{start_date or planting_date}/{today_str}"
 
     catalog = pystac_client.Client.open(
         STAC_URL,
@@ -34,7 +38,7 @@ def fetch_sentinel2_cube(
     )
     items = list(search.items())
     if not items:
-        raise ValueError(f"No Sentinel-2 scenes found between {planting_date} and {today_str}.")
+        raise NoScenesFound(f"No Sentinel-2 scenes found in {date_range}.")
 
     baseline_by_day: dict[str, float] = {}
     for item in items:

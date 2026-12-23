@@ -28,7 +28,7 @@ partd==1.4.2
 planetary-computer==1.0.0
 pydantic==2.14.4
 pydantic_core==2.50.5
-pymongo==4.20.2
+psycopg[binary]
 pyparsing==3.3.3
 pyproj==3.8.0
 pystac==1.16.1
@@ -64,6 +64,7 @@ rasterio==1.5.2
 requests==2.34.2
 scikit-learn==1.9.1
 scipy==1.18.1
+sqlalchemy
 shapely==2.2.0
 starlette==1.10.0
 threadpoolctl==3.8.0

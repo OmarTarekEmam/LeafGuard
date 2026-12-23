@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -61,13 +61,13 @@ export default function FieldBoundaryMap({
   const [scaleMeters, setScaleMeters] = useState(100);
 
   const activePassRef = useRef(activePass);
-  activePassRef.current = activePass;
-
   const activeLayerRef = useRef(activeLayer);
-  activeLayerRef.current = activeLayer;
-
   const showCloudsRef = useRef(showClouds);
-  showCloudsRef.current = showClouds;
+  useLayoutEffect(() => {
+    activePassRef.current = activePass;
+    activeLayerRef.current = activeLayer;
+    showCloudsRef.current = showClouds;
+  }, [activePass, activeLayer, showClouds]);
 
   const handleMeasureClick = useCallback((pt) => {
     setMeasurePts((prev) => [...prev, pt]);

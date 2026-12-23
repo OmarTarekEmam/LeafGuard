@@ -3,78 +3,35 @@ import "leaflet/dist/leaflet.css";
 import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 import "../styles/app.css";
 import "../styles/dashboard.css";
+import "../styles/inspectors.css";
+import "../styles/sidebar.css";
 
-import { analyzeField, fetchModelStatus } from "../services/fieldApi";
+import { analyzeField, fetchSavedAnalysis, fetchModelStatus, fetchFields, createField, updateField, archiveField } from "../services/fieldApi";
 import { computeAreaHectares, parseCoordinateInput } from "../utils/geoUtils";
 import {
   confirmAction,
   showErrorAlert,
   showSuccessToast,
 } from "../utils/sweetAlert";
-import { DEMO_CREDENTIALS } from "../constants/auth";
+import { clearToken, getMe, getToken, login, logout, saveToken } from "../services/api";
 
 import NavigationSidebar from "../components/layout/NavigationSidebar";
 import LoginPage from "../pages/login/LoginPage";
 import FieldsPage from "../pages/fields/FieldsPage";
 import FieldEditorPage from "../pages/field-editor/FieldEditorPage";
 import SatellitePage from "../pages/satellite/SatellitePage";
-
-function loadSavedFields() {
-  try {
-    const saved = window.localStorage.getItem("leafguard.fields");
-    const parsed = saved ? JSON.parse(saved) : [];
-    if (!Array.isArray(parsed)) {
-      throw new Error("Saved field data is invalid.");
-    }
-
-    const fields = parsed.map((field, index) => {
-      if (!field || typeof field !== "object") {
-        throw new Error(`Saved field ${index + 1} is invalid.`);
-      }
-
-      let fieldGeometry = field.geometry;
-      if (!fieldGeometry && Array.isArray(field.coords) && field.coords.length >= 3) {
-        const ring = field.coords.map(([lat, lon]) => [lon, lat]);
-        const [firstLon, firstLat] = ring[0];
-        const [lastLon, lastLat] = ring[ring.length - 1];
-        if (firstLon !== lastLon || firstLat !== lastLat) ring.push([firstLon, firstLat]);
-        fieldGeometry = { type: "Polygon", coordinates: [ring] };
-      }
-      if (fieldGeometry?.type !== "Polygon" || fieldGeometry.coordinates?.[0]?.length < 4) {
-        throw new Error(`Saved field ${index + 1} has an invalid boundary.`);
-      }
-
-      return {
-        ...field,
-        name: field.name || `Field ${index + 1}`,
-        crop: field.crop || "Potato",
-        geometry: fieldGeometry,
-        area: Number.isFinite(Number(field.area))
-          ? Number(field.area)
-          : computeAreaHectares(fieldGeometry),
-        plantingDate: field.plantingDate || "2026-09-25",
-      };
-    });
-    return { fields, error: "" };
-  } catch (error) {
-    return {
-      fields: [],
-      error: error.message || "Saved fields could not be loaded from this browser.",
-    };
-  }
-}
+import InspectorsPage from "../pages/inspectors/InspectorsPage";
 
 export default function LeafGuardApp() {
   const timelineRef = useRef(null);
 
-  const [initialFields] = useState(loadSavedFields);
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => window.localStorage.getItem("leafguard.session") === DEMO_CREDENTIALS.email
-  );
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(() => Boolean(getToken()));
+  const isAuthenticated = Boolean(user);
   const [authError, setAuthError] = useState("");
   const [activeView, setActiveView] = useState("fields");
-  const [savedFields, setSavedFields] = useState(initialFields.fields);
-  const [storageError, setStorageError] = useState(initialFields.error);
+  const [savedFields, setSavedFields] = useState([]);
+  const [storageError, setStorageError] = useState("");
   const [activeFieldId, setActiveFieldId] = useState(null);
   const [fieldName, setFieldName] = useState("");
   const [isEditing, setIsEditing] = useState(false);
@@ -105,15 +62,55 @@ export default function LeafGuardApp() {
   const analysisRequestVersionRef = useRef(0);
   const editSnapshotRef = useRef(null);
 
-  const persistFields = (nextFields) => {
+  useEffect(() => {
+    let cancelled = false;
+    if (getToken()) {
+      getMe().then((account) => { if (!cancelled) setUser(account); })
+        .catch(() => { if (!cancelled) clearToken(); })
+        .finally(() => { if (!cancelled) setCheckingSession(false); });
+    }
+    const expired = () => {
+      setUser(null);
+      setSavedFields([]);
+      setAuthError("Your session expired. Please sign in again.");
+    };
+    window.addEventListener("leafguard:expired", expired);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("leafguard:expired", expired);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    const reload = () => fetchFields().then((fields) => {
+      if (!cancelled) {
+        setSavedFields(fields);
+        setStorageError("");
+      }
+    }).catch((err) => {
+      if (!cancelled) setStorageError(err.message || "Could not load fields from the database.");
+    });
+    reload();
+    window.addEventListener("focus", reload);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", reload);
+    };
+  }, [isAuthenticated]);
+
+  const persistField = async (field, id = null) => {
     try {
-      window.localStorage.setItem("leafguard.fields", JSON.stringify(nextFields));
-      setSavedFields(nextFields);
+      const saved = id === null ? await createField(field) : await updateField(id, field);
+      setSavedFields((previous) => id === null
+        ? [...previous, saved]
+        : previous.map((item) => item.id === id ? saved : item));
       setStorageError("");
-      return true;
-    } catch (writeError) {
-      setStorageError(writeError.message || "Saved fields could not be written to this browser.");
-      return false;
+      return saved;
+    } catch (err) {
+      setStorageError(err.message || "Could not save the field.");
+      return null;
     }
   };
 
@@ -142,17 +139,18 @@ export default function LeafGuardApp() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated) refreshModelAvailability();
-  }, [isAuthenticated, refreshModelAvailability]);
+    if (!isAuthenticated) return;
+    let cancelled = false;
+    fetchModelStatus().then((data) => {
+      if (cancelled) return;
+      const available = Boolean(data.ralstonia_model_available ?? data.model_loaded);
+      setRalstoniaModelAvailable(available);
+      if (!available) setSelectedModel("spectral_indices");
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [isAuthenticated]);
 
   const handleLogin = async (email, password) => {
-    if (
-      email.trim().toLowerCase() !== DEMO_CREDENTIALS.email ||
-      password !== DEMO_CREDENTIALS.password
-    ) {
-      return "The username or password is incorrect.";
-    }
-
     const confirmation = await confirmAction({
       title: "Sign in?",
       text: "Continue to your LeafGuard fields?",
@@ -161,15 +159,21 @@ export default function LeafGuardApp() {
     });
     if (!confirmation.isConfirmed) return "";
 
+    let session;
     try {
-      window.localStorage.setItem("leafguard.session", DEMO_CREDENTIALS.email);
+      session = await login(email, password);
+    } catch (err) {
+      return err.message || "Could not sign in.";
+    }
+    try {
+      saveToken(session.token);
     } catch (writeError) {
       return writeError.message || "Your login could not be saved in this browser.";
     }
 
     setAuthError("");
     setActiveView("fields");
-    setIsAuthenticated(true);
+    setUser(session.user);
     return "";
   };
 
@@ -193,14 +197,15 @@ export default function LeafGuardApp() {
       title: "Log out?",
       text: hasUnsavedEditChanges()
         ? "You have unsaved field changes. Logging out will discard them."
-        : "You can sign in again using your demo account.",
+        : "You can sign in again with your account.",
       confirmButtonText: "Log out",
       cancelButtonText: "Stay signed in",
     });
     if (!confirmation.isConfirmed) return;
 
     try {
-      window.localStorage.removeItem("leafguard.session");
+      await logout();
+      clearToken();
     } catch (removeError) {
       const message = removeError.message || "You could not be logged out of this browser.";
       setAuthError(message);
@@ -221,7 +226,8 @@ export default function LeafGuardApp() {
     setFocusTarget(null);
     invalidateAnalysis();
     setAuthError("");
-    setIsAuthenticated(false);
+    setUser(null);
+    setSavedFields([]);
   };
 
   const activePass = useMemo(() => {
@@ -262,16 +268,50 @@ export default function LeafGuardApp() {
     setFocusTarget(null);
     syncGeometry(field.geometry);
     setFitTrigger((n) => n + 1);
+    const version = analysisRequestVersionRef.current;
+    const mode = selectedModel;
+    fetchSavedAnalysis(field.id, mode).then(async (saved) => {
+      if (version !== analysisRequestVersionRef.current || !saved) return;
+      setAnalysis(saved.dashboard_result);
+      setSelectedPassDate(saved.dashboard_result.latest_pass_date);
+      if (saved.checked_at?.slice(0, 10) === new Date().toISOString().slice(0, 10)) return;
+      setLoading(true);
+      try {
+        const updated = await analyzeField({
+          field_id: String(field.id), geometry: field.geometry, planting_date: field.plantingDate,
+          crop_type: field.crop || "potato", model_mode: mode,
+        });
+        if (version === analysisRequestVersionRef.current) {
+          setAnalysis(updated);
+            setSavedFields((fields) => fields.map((item) => item.id === field.id ? {
+              ...item, latestClearPassDate: [...(updated.passes || [])].reverse().find((pass) => !pass.is_cloudy)?.date || null,
+            } : item));
+          setSelectedPassDate(updated.latest_pass_date);
+        }
+      } finally {
+        if (version === analysisRequestVersionRef.current) setLoading(false);
+      }
+    }).catch((err) => {
+      if (version === analysisRequestVersionRef.current) setError(err.message || "Could not refresh history.");
+    });
   };
 
-  const handleCreateField = (field) => {
-    if (!persistFields([...savedFields, field])) return false;
-    handleOpenSavedField(field);
+  const handleCreateField = async (field) => {
+    const saved = await persistField(field);
+    if (!saved) return false;
+    handleOpenSavedField(saved);
     return true;
   };
 
-  const handleDeleteField = (id) => {
-    if (!persistFields(savedFields.filter((field) => field.id !== id))) return false;
+  const handleDeleteField = async (id) => {
+    try {
+      await archiveField(id);
+      setSavedFields((previous) => previous.filter((field) => field.id !== id));
+      setStorageError("");
+    } catch (err) {
+      setStorageError(err.message || "Could not archive the field.");
+      return false;
+    }
     if (activeFieldId === id) {
       editSnapshotRef.current = null;
       setActiveFieldId(null);
@@ -365,19 +405,15 @@ export default function LeafGuardApp() {
     });
     if (!confirmation.isConfirmed) return;
 
-    const nextFields = savedFields.map((field) => (
-      field.id === activeFieldId
-        ? {
-            ...field,
-            name: fieldName.trim() || field.name,
-            geometry,
-            area: Number(liveAreaHa.toFixed(2)),
-            plantingDate,
-          }
-        : field
-    ));
-    if (!persistFields(nextFields)) {
-      const message = "The changes could not be saved. Check browser storage and try again.";
+    const current = savedFields.find((field) => field.id === activeFieldId);
+    const saved = await persistField({
+      name: fieldName.trim() || current?.name || "Field",
+      crop: current?.crop || "Potato",
+      geometry,
+      plantingDate,
+    }, activeFieldId);
+    if (!saved) {
+      const message = "The changes could not be saved to the database.";
       setError(message);
       await showErrorAlert("Changes not saved", message);
       return;
@@ -465,6 +501,7 @@ export default function LeafGuardApp() {
     const geometryToAnalyze = geometry;
     try {
       const data = await analyzeField({
+        field_id: activeFieldId ? String(activeFieldId) : null,
         field_name: "Selected Field",
         geometry: geometryToAnalyze,
         crop_type: "potato",
@@ -478,6 +515,9 @@ export default function LeafGuardApp() {
         ...data,
         active_model_mode: data.active_model_mode || selectedModel,
       });
+        setSavedFields((fields) => fields.map((item) => item.id === activeFieldId ? {
+          ...item, latestClearPassDate: [...(data.passes || [])].reverse().find((pass) => !pass.is_cloudy)?.date || null,
+        } : item));
       setSelectedPassDate(data.latest_pass_date);
       setActiveLayer("NDVI");
       setShowZoneOverlay(false);
@@ -519,8 +559,9 @@ export default function LeafGuardApp() {
     setActiveLayer((prev) => (prev === key ? "stress" : key));
   };
 
+  if (checkingSession) return <main className="auth">Checking session…</main>;
   if (!isAuthenticated) {
-    return <LoginPage onLogin={handleLogin} />;
+    return <LoginPage onLogin={handleLogin} initialError={authError} />;
   }
 
   return (
@@ -536,12 +577,16 @@ export default function LeafGuardApp() {
         onNavigate={handleNavigate}
         onLogout={handleLogout}
         logoutError={authError}
+        user={user}
       />
 
       <main className="main">
-        {activeView === "fields" ? (
+        {activeView === "inspectors" && user.role === "admin" ? (
+          <InspectorsPage fields={savedFields} />
+        ) : activeView === "fields" ? (
           <FieldsPage
             fields={savedFields}
+              isAdmin={user.role === "admin"}
             storageError={storageError}
             onAddField={() => setActiveView("create")}
             onDeleteField={handleDeleteField}
@@ -557,6 +602,7 @@ export default function LeafGuardApp() {
           <SatellitePage
             field={{
               id: activeFieldId,
+              latestClearPassDate: savedFields.find((field) => field.id === activeFieldId)?.latestClearPassDate,
               name: fieldName,
               areaHa: liveAreaHa,
               geometry,

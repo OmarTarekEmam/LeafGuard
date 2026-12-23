@@ -26,6 +26,7 @@ export default function FieldEditorPage({ fields, onCancel, onSave }) {
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const syncGeometry = useCallback((nextGeometry) => {
     setGeometry(nextGeometry);
@@ -137,16 +138,18 @@ export default function FieldEditorPage({ fields, onCancel, onSave }) {
       return;
     }
 
-    const saved = onSave({
-      id: `field-${Date.now()}`,
+    if (saving) return;
+    setSaving(true);
+    const saved = await onSave({
       name: fieldName.trim() || `Field ${fields.length + 1}`,
       crop: "Potato",
       geometry: geometryToSave,
       area: Number(areaToSave.toFixed(2)),
       plantingDate,
     });
+    setSaving(false);
     if (!saved) {
-      const message = "The field could not be saved. Check browser storage and try again.";
+      const message = "The field could not be saved. Check the database connection and try again.";
       setError(message);
       await showErrorAlert("Field not saved", message);
       return;
@@ -244,7 +247,7 @@ export default function FieldEditorPage({ fields, onCancel, onSave }) {
         setFieldName={setFieldName}
         plantingDate={plantingDate}
         setPlantingDate={setPlantingDate}
-        loading={false}
+        loading={saving}
         onSaveField={saveField}
         onCancel={cancelDraft}
         error={error}

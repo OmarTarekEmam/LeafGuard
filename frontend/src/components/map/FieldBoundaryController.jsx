@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 import * as L from "leaflet";
 import { classifyPixelCover } from "../../utils/spectralUtils";
@@ -37,13 +37,11 @@ export default function FieldBoundaryController({
     onMeasureClick,
     onMeasureClear,
   });
-  stateRef.current = {
-    drawTool,
-    measureMode,
-    onDrawToolChange,
-    onMeasureClick,
-    onMeasureClear,
-  };
+  useLayoutEffect(() => {
+    stateRef.current = {
+      drawTool, measureMode, onDrawToolChange, onMeasureClick, onMeasureClear,
+    };
+  }, [drawTool, measureMode, onDrawToolChange, onMeasureClick, onMeasureClear]);
 
   useEffect(() => {
     map.dragging.enable();

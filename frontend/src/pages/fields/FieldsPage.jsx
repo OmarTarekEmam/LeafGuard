@@ -1,4 +1,6 @@
-import { Map, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { AlertTriangle, Map as MapIcon, Plus, Trash2, UserRound } from "lucide-react";
+import { fieldFreshness } from "../../utils/fieldFreshness";
 import {
   confirmAction,
   showErrorAlert,
@@ -34,21 +36,31 @@ function FieldPreview({ geometry }) {
   );
 }
 
-export default function FieldsPage({ fields, storageError, onDeleteField, onOpenField, onAddField }) {
+export default function FieldsPage({
+  fields, storageError, onDeleteField, onOpenField, onAddField, isAdmin,
+}) {
+  const [creatorFilter, setCreatorFilter] = useState("all");
+  const creators = [...new Map(fields.filter((field) => field.creator)
+    .map((field) => [String(field.creator.id), field.creator])).values()]
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const activeFilter = creatorFilter === "all" || (creatorFilter === "unknown" && fields.some((field) => !field.creator)) ||
+    creators.some((creator) => String(creator.id) === creatorFilter) ? creatorFilter : "all";
+  const visibleFields = fields.filter((field) => activeFilter === "all" ||
+    (activeFilter === "unknown" ? !field.creator : String(field.creator?.id) === activeFilter));
   const confirmDeleteField = async (field) => {
     const result = await confirmAction({
-      title: "Delete this field?",
-      text: `${field.name} will be removed from this browser.`,
-      confirmButtonText: "Delete field",
+      title: "Archive this field?",
+      text: `${field.name} will be removed from the active field list.`,
+      confirmButtonText: "Archive field",
       cancelButtonText: "Keep field",
     });
 
     if (!result.isConfirmed) return;
-    if (!onDeleteField(field.id)) {
-      await showErrorAlert("Field not deleted", "Check browser storage and try again.");
+    if (!(await onDeleteField(field.id))) {
+      await showErrorAlert("Field not archived", "Check the database connection and try again.");
       return;
     }
-    await showSuccessToast("Field deleted");
+    await showSuccessToast("Field archived");
   };
 
   return (
@@ -64,10 +76,27 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
       </header>
 
       {storageError && <p className="error-banner">{storageError}</p>}
-
+      {isAdmin && fields.length > 0 && (
+        <section className="field-creator-filter" aria-label="Field creators">
+          <div>
+            <h2>Field creators</h2>
+            <p>See which inspector created each field.</p>
+          </div>
+          <label>
+            <span>Filter by creator</span>
+            <select value={activeFilter} onChange={(event) => setCreatorFilter(event.target.value)}>
+              <option value="all">All creators</option>
+              {creators.map((creator) => (
+                <option key={creator.id} value={String(creator.id)}>{creator.name} · {creator.email}</option>
+              ))}
+              {fields.some((field) => !field.creator) && <option value="unknown">Creator not recorded</option>}
+            </select>
+          </label>
+        </section>
+      )}
       {fields.length === 0 ? (
         <section className="empty">
-          <span className="empty__icon"><Map size={24} /></span>
+          <span className="empty__icon"><MapIcon size={24} /></span>
           <h2 className="empty__title">Create your first field</h2>
           <p className="empty__text">
             Save a potato field boundary to run satellite analysis and monitor its indices.
@@ -75,7 +104,7 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
         </section>
       ) : (
         <section className="fields-grid" aria-label="Saved fields">
-          {fields.map((field) => (
+          {visibleFields.map((field) => (
             <article
               className="field-card"
               key={field.id}
@@ -91,8 +120,8 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
                 <button
                   type="button"
                   className="icon-btn field-card__delete"
-                  title={`Delete ${field.name}`}
-                  aria-label={`Delete ${field.name}`}
+                  title={`Archive ${field.name}`}
+                  aria-label={`Archive ${field.name}`}
                   onClick={(event) => {
                     event.stopPropagation();
                     confirmDeleteField(field);
@@ -101,6 +130,18 @@ export default function FieldsPage({ fields, storageError, onDeleteField, onOpen
                   <Trash2 size={16} />
                 </button>
               </header>
+              {fieldFreshness(field.latestClearPassDate).stale && (
+                <div className="field-freshness-badge">
+                  <AlertTriangle size={15} aria-hidden="true" />
+                  <span>Needs updated imagery</span>
+                </div>
+              )}
+              {isAdmin && (
+                <div className="field-card__creator">
+                  <UserRound size={16} aria-hidden="true" />
+                  <span>{field.creator ? <>Created by <strong>{field.creator.name}</strong></> : "Creator not recorded"}</span>
+                </div>
+              )}
               <FieldPreview geometry={field.geometry} />
               <button
                 type="button"

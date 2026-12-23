@@ -1,22 +1,16 @@
-import { API_BASE } from "../constants/indices";
+import { apiRequest } from "./api";
 
-export async function fetchModelStatus() {
-  const res = await fetch(`${API_BASE}/api/fields/model-status`);
-  if (!res.ok) {
-    throw new Error("Unable to fetch model status");
-  }
-  return res.json();
-}
-
-export async function analyzeField(payload) {
-  const res = await fetch(`${API_BASE}/api/fields/analyze`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data.detail || "Satellite analysis failed.");
-  }
-  return data;
-}
+const fieldRequest = (path = "", options = {}) => apiRequest(`/api/fields${path}`, options);
+export const fetchFields = () => fieldRequest();
+export const createField = (field) => fieldRequest("", {
+  method: "POST", body: JSON.stringify(field),
+});
+export const updateField = (id, field) => fieldRequest(`/${id}`, {
+  method: "PUT", body: JSON.stringify(field),
+});
+export const archiveField = (id) => fieldRequest(`/${id}`, { method: "DELETE" });
+export const fetchModelStatus = () => fieldRequest("/model-status");
+export const fetchSavedAnalysis = (id, mode) => fieldRequest(`/${id}/analysis?model_mode=${encodeURIComponent(mode)}`);
+export const analyzeField = (payload) => fieldRequest("/analyze", {
+  method: "POST", body: JSON.stringify(payload),
+});
