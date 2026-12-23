@@ -17,19 +17,28 @@ export const INDEX_CARDS = [
   {
     key: "NDVI",
     label: "Canopy Vigor",
-    desc: "Biomass density",
+    formula: "(NIR − Red) / (NIR + Red)",
+    desc: "Average of cloud-free pixels. Higher means a greener, fuller canopy.",
+    insight:
+      "Each clear pixel is near-infrared minus red, divided by their sum (Sentinel-2 B8 and B4). Cloud, shadow, and snow are left out. The number is the average of the remaining pixels inside the field.",
     swatches: CANOPY_SWATCHES,
   },
   {
     key: "NDRE",
     label: "Red-Edge Chlorophyll",
-    desc: "Early leaf yellowing",
+    formula: "(NIR − Red edge) / (NIR + Red edge)",
+    desc: "Average of cloud-free pixels. Tracks chlorophyll before the canopy thins.",
+    insight:
+      "Each clear pixel is near-infrared minus the red-edge band, divided by their sum (Sentinel-2 B8 and B5). Cloud, shadow, and snow are left out. The number is the average of the remaining pixels inside the field.",
     swatches: CANOPY_SWATCHES,
   },
   {
     key: "NDMI",
     label: "Canopy Moisture",
-    desc: "Vascular water stress",
+    formula: "(NIR − SWIR) / (NIR + SWIR)",
+    desc: "Average of cloud-free pixels. Higher means more water in the canopy.",
+    insight:
+      "Each clear pixel is near-infrared minus shortwave infrared, divided by their sum (Sentinel-2 B8 and B11). Cloud, shadow, and snow are left out. The number is the average of the remaining pixels inside the field.",
     swatches: [
       "#8c2d04",
       "#cc4c02",
@@ -46,7 +55,10 @@ export const INDEX_CARDS = [
   {
     key: "NDWI",
     label: "Surface Water",
-    desc: "Irrigation / wet soil",
+    formula: "(Green − NIR) / (Green + NIR)",
+    desc: "Average of cloud-free pixels. Higher means wetter ground or open water.",
+    insight:
+      "Each clear pixel is green minus near-infrared, divided by their sum (Sentinel-2 B3 and B8). Cloud, shadow, and snow are left out. The number is the average of the remaining pixels inside the field.",
     swatches: [
       "#993404",
       "#d95f0e",

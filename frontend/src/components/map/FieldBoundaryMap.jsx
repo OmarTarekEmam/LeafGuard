@@ -120,10 +120,12 @@ export default function FieldBoundaryMap({
       );
     } else {
       layer.bindPopup(
-        `<strong>CANOPY ANOMALY (${p.zone?.toUpperCase()})</strong><br/>
-         Spectral Deviation: <b>${p.max_risk_pct}%</b><br/>
+        `<strong>CANOPY ${p.zone?.toUpperCase()} ZONE</strong><br/>
+         Peak screening score: <b>${p.max_risk_pct}%</b><br/>
+         Mean screening score: ${p.mean_risk_pct}%<br/>
          Area: ${p.area_m2} m²<br/>
-         Driver: ${p.primary_driver}`
+         Main driver: ${p.primary_driver}<br/>
+         <em>Inspect this area for possible canopy stress.</em>`
       );
     }
   };
@@ -405,6 +407,14 @@ export default function FieldBoundaryMap({
 
       {activePass && (
         <div className="map-bottomright-stack">
+          {(activeLayer === "stress" || showZoneOverlay) &&
+            activePass.stress_zones_geojson?.features?.length > 0 && (
+              <div className="map-legend zone-legend">
+                <div className="legend-title">Flagged zones</div>
+                <span><i className="zone-key zone-key--watch" /> Watch · inspect</span>
+                <span><i className="zone-key zone-key--high" /> {isRalstoniaRun ? "High risk" : "Stressed"} · prioritize</span>
+              </div>
+            )}
           {activeIndexMeta && indexOverlayUrl && dynamicRange && (
             <div className="map-legend">
               <div className="legend-title">
@@ -435,6 +445,7 @@ export default function FieldBoundaryMap({
                 <span>{((dynamicRange[0] + dynamicRange[1]) / 2).toFixed(1)}</span>
                 <span>{dynamicRange[1].toFixed(1)}</span>
               </div>
+              <p className="legend-caption">Relative index values · yellow alone does not indicate stress.</p>
             </div>
           )}
 

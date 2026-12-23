@@ -16,98 +16,16 @@ body,
   color: #f1f5f9;
 }
 
-.app-shell {
-  display: flex;
-  min-height: 100vh;
-}
-
 /* Left Sidemenu */
-.sidemenu {
-  width: 225px;
-  flex-shrink: 0;
-  background: #1e293b;
-  border-right: 1px solid #334155;
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
 
 .brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   font-size: 1.25rem;
   font-weight: 700;
   color: #4ade80;
   padding-bottom: 18px;
-  border-bottom: 1px solid #334155;
-}
-
-.nav-list {
-  margin-top: 18px;
-  flex: 1;
-}
-
-.nav-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: #cbd5e1;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.nav-item.active {
-  background: rgba(74, 222, 128, 0.14);
-  color: #4ade80;
-  font-weight: 600;
-}
-
-.sidebar-footer {
-  border-top: 1px solid #334155;
-  padding-top: 14px;
-}
-
-.api-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8rem;
-  color: #86efac;
-  background: rgba(34, 197, 94, 0.12);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.dot-online {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
-.hint-text {
-  font-size: 0.78rem;
-  color: #94a3b8;
-  margin-top: 8px;
-  line-height: 1.4;
 }
 
 /* Main Workspace */
-.main-content {
-  flex: 1;
-  padding: 18px 26px;
-  max-width: 1280px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
 .topbar {
   display: flex;
@@ -118,14 +36,11 @@ body,
 }
 
 .topbar h1 {
-  font-size: 1.45rem;
   font-weight: 700;
 }
 
 .pass-meta {
   font-size: 0.84rem;
-  color: #cbd5e1;
-  background: #1e293b;
   padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid #334155;
@@ -135,7 +50,6 @@ body,
 .controls-card {
   background: #1e293b;
   border: 1px solid #334155;
-  border-radius: 12px;
   padding: 15px 18px;
   display: flex;
   flex-direction: column;
@@ -175,25 +89,9 @@ body,
   background: #0f172a;
   color: #e2e8f0;
   border: 1px solid #475569;
-  padding: 7px 12px;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.85rem;
-}
-
-.mode-btn:hover {
-  border-color: #64748b;
-}
-
-.mode-btn.active {
-  border-color: #38bdf8;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.14);
-}
-
-.mode-btn.danger-btn:hover {
-  border-color: #ef4444;
-  color: #fca5a5;
 }
 
 .or-divider {
@@ -225,13 +123,9 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #22c55e;
-  color: #052e16;
   font-weight: 700;
   font-size: 0.94rem;
   border: none;
-  padding: 9px 28px;
-  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -241,9 +135,6 @@ body,
 }
 
 .error-banner {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid #ef4444;
-  color: #fca5a5;
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
@@ -281,20 +172,14 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #0f172a;
-  color: #38bdf8;
-  border: 1px solid #38bdf8;
   padding: 4px 11px;
   border-radius: 999px;
   font-size: 0.78rem;
-  font-weight: 600;
   cursor: pointer;
 }
 
 .layer-pill.active {
-  color: #cbd5e1;
   border-color: #475569;
-  cursor: default;
 }
 
 .risk-badge {
@@ -326,7 +211,6 @@ body,
 
 .map-wrapper {
   position: relative;
-  height: 410px;
   border-radius: 10px 10px 0 0;
   overflow: hidden;
   border: 1px solid #334155;
@@ -380,7 +264,6 @@ body,
   font-size: 0.74rem;
   font-weight: 600;
   padding: 4px 10px;
-  border-radius: 6px;
   cursor: pointer;
 }
 
@@ -436,12 +319,8 @@ body,
 }
 
 .stack-btn {
-  width: 34px;
-  height: 34px;
   background: transparent;
   border: none;
-  border-bottom: 1px solid #334155;
-  color: #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -452,23 +331,9 @@ body,
   border-bottom: none;
 }
 
-.stack-btn:hover:not(:disabled) {
-  background: #273449;
-}
-
 .stack-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-}
-
-.stack-btn.active {
-  background: #2563eb;
-  color: #ffffff;
-}
-
-.stack-btn.danger:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
 }
 
 /* Bottom-Right Floating Controls + Legend inside Map */
@@ -535,7 +400,6 @@ body,
 
 .bar-opacity input[type="range"] {
   width: 62px;
-  accent-color: #38bdf8;
 }
 
 .bar-dl-btn {
@@ -549,16 +413,8 @@ body,
   cursor: pointer;
 }
 
-.bar-dl-btn:hover {
-  background: #273449;
-}
-
 /* Satellite Pass History Strip */
 .history-bar {
-  height: 48px;
-  background: #131b2b;
-  border: 1px solid #334155;
-  border-radius: 0 0 10px 10px;
   display: flex;
   align-items: center;
   padding: 0 6px;
@@ -570,18 +426,12 @@ body,
   height: 34px;
   background: transparent;
   border: none;
-  color: #94a3b8;
   border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-}
-
-.hist-arrow:hover {
-  background: #1e293b;
-  color: #ffffff;
 }
 
 .hist-track {
@@ -610,22 +460,10 @@ body,
   align-items: center;
   justify-content: center;
   padding: 3px 9px;
-  border-radius: 6px;
   background: transparent;
   border: 1px solid transparent;
-  color: #cbd5e1;
   cursor: pointer;
   flex-shrink: 0;
-}
-
-.hist-date:hover {
-  background: #1e293b;
-}
-
-.hist-date.selected {
-  background: #1d4ed8;
-  border-color: #3b82f6;
-  color: #ffffff;
 }
 
 .hist-date span {
@@ -659,7 +497,6 @@ body,
 }
 
 .hist-next strong {
-  color: #cbd5e1;
   font-weight: 600;
 }
 
@@ -726,9 +563,20 @@ button.index-card.active-layer .index-label {
 }
 
 .index-desc {
-  font-size: 0.76rem;
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
   color: #64748b;
-  margin-top: 3px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.index-formula {
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .spin {
@@ -741,21 +589,21 @@ button.index-card.active-layer .index-label {
 }
 
 .fp-main strong {
-  color: #4ade80;
+  color: #d9ef8b;
   font-variant-numeric: tabular-nums;
 }
 
 .fp-sub {
   font-size: 0.68rem;
-  color: #94a3b8;
+  color: #fff;
   margin-top: 2px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 /* Leaflet Native Pixel Hover Tooltip */
 .leafguard-pixel-tooltip {
-  background: rgba(15, 23, 42, 0.95) !important;
-  border: 1px solid #38bdf8 !important;
+  background: rgba(31, 74, 58, 0.94) !important;
+  border: 0 !important;
   border-radius: 8px !important;
   padding: 6px 10px !important;
   color: #f8fafc !important;
@@ -764,8 +612,7 @@ button.index-card.active-layer .index-label {
 }
 
 .leafguard-pixel-tooltip::before {
-  border-right-color: #38bdf8 !important;
-  
+  border-right-color: rgba(31, 74, 58, 0.94) !important;
 }
 
 /* Cloudy Timeline Items */
@@ -803,7 +650,7 @@ button.index-card.active-layer .index-label {
 }
 
 .fp-cloud {
-  color: #bae6fd;
+  color: #fff;
   font-weight: 700;
 }
 /* Clear Sky vs. Cloud Badge */
@@ -847,12 +694,6 @@ button.index-card.active-layer .index-label {
   transition: all 0.15s ease;
 }
 
-.cloud-toggle-btn.on {
-  background: rgba(56, 189, 248, 0.18);
-  color: #bae6fd;
-  border: 1px solid rgba(56, 189, 248, 0.55);
-}
-
 .cloud-toggle-btn.off {
   background: rgba(30, 41, 59, 0.8);
   color: #94a3b8;
@@ -860,10 +701,6 @@ button.index-card.active-layer .index-label {
 }
 
 /* Crisp Pixelated Overlay & 5-Class Legend */
-.crisp-raster-map .leaflet-image-layer {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
 
 /* Tooltip Cover Classification Badges */
 .fp-class {
@@ -907,41 +744,6 @@ button.index-card.active-layer .index-label {
   border-right: none;
 }
 
-.model-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 13px;
-  border-radius: 8px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(15, 23, 42, 0.9);
-  color: #e2e8f0;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.model-pill:hover {
-  border-color: rgba(148, 163, 184, 0.6);
-  background: rgba(30, 41, 59, 0.95);
-}
-
-.model-pill .model-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.model-pill.is-ml .model-dot {
-  background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
-}
-
-.model-pill.is-fallback .model-dot {
-  background: #f59e0b;
-}
-
 .analyze-row {
   display: flex;
   align-items: center;
@@ -955,7 +757,6 @@ button.index-card.active-layer .index-label {
   gap: 6px;
   padding: 4px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.75);
   border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
@@ -967,27 +768,14 @@ button.index-card.active-layer .index-label {
   border-radius: 7px;
   border: 1px solid transparent;
   background: transparent;
-  color: #cbd5e1;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 
-.model-choice:hover:not(:disabled) {
-  background: rgba(30, 41, 59, 0.9);
-  color: #f8fafc;
-}
-
-.model-choice.active {
-  background: #1e293b;
-  border-color: rgba(56, 189, 248, 0.45);
-  color: #38bdf8;
-}
-
 .model-choice.active.is-ml {
   border-color: rgba(34, 197, 94, 0.55);
-  color: #4ade80;
 }
 
 .model-choice.is-locked {
@@ -1003,13 +791,7 @@ button.index-card.active-layer .index-label {
   border-radius: 7px;
   border: none;
   background: transparent;
-  color: #94a3b8;
   cursor: pointer;
-}
-
-.model-refresh-btn:hover {
-  background: rgba(30, 41, 59, 0.9);
-  color: #e2e8f0;
 }
 
 .iot-placement-bar {
@@ -1020,8 +802,6 @@ button.index-card.active-layer .index-label {
   margin-bottom: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(15, 23, 42, 0.88);
-  border: 1px solid rgba(6, 182, 212, 0.35);
 }
 
 .iot-bar-title {
@@ -1030,7 +810,6 @@ button.index-card.active-layer .index-label {
   gap: 7px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: #22d3ee;
 }
 
 .iot-chip-list {
@@ -1047,16 +826,8 @@ button.index-card.active-layer .index-label {
   padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid rgba(239, 68, 68, 0.45);
-  background: rgba(239, 68, 68, 0.15);
-  color: #fecaca;
   font-size: 0.75rem;
   cursor: pointer;
-}
-
-.iot-pin-chip.severity-watch {
-  border-color: rgba(6, 182, 212, 0.45);
-  background: rgba(6, 182, 212, 0.15);
-  color: #cffafe;
 }
 
 .iot-pin-chip:hover {
@@ -1068,10 +839,7 @@ button.index-card.active-layer .index-label {
   align-items: center;
   gap: 7px;
   padding: 7px 12px;
-  border-radius: 8px;
-  background: rgba(34, 197, 94, 0.14);
   border: 1px solid rgba(34, 197, 94, 0.38);
-  color: #86efac;
   font-size: 0.84rem;
   font-weight: 600;
 }
@@ -1079,16 +847,20 @@ button.index-card.active-layer .index-label {
   cursor: grab !important;
 }
 
-.leaflet-container.leaflet-dragging .leafguard-field-boundary {
+.leaflet-container.has-pixel-tooltip,
+.leaflet-container.has-pixel-tooltip .leaflet-interactive {
+  cursor: default !important;
+}
+
+.leaflet-container.leaflet-dragging,
+.leaflet-container.leaflet-dragging .leaflet-interactive,
+.leaflet-dragging .leaflet-container,
+.leaflet-dragging .leaflet-container .leaflet-interactive {
   cursor: grabbing !important;
 }
 
 .leaflet-container.leaflet-pm-draw-enabled {
   cursor: crosshair;
-}
-
-.leaflet-container.leaflet-dragging .leaflet-grab {
-  cursor: grabbing;
 }
 
 @keyframes spin {
@@ -1098,12 +870,6 @@ button.index-card.active-layer .index-label {
 }
 
 @media (max-width: 900px) {
-  .app-shell {
-    flex-direction: column;
-  }
-  .sidemenu {
-    width: 100%;
-  }
   .indices-grid {
     grid-template-columns: repeat(2, 1fr);
   }

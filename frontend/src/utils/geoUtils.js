@@ -1,3 +1,22 @@
+export function isPointInPolygon(lat, lon, geometry) {
+  const rings = geometry?.coordinates;
+  if (geometry?.type !== "Polygon" || !rings?.length) return false;
+
+  const isInsideRing = (ring) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+
+  return isInsideRing(rings[0]) && !rings.slice(1).some(isInsideRing);
+}
+
 export function computeAreaHectares(geojson) {
   const ring = geojson?.coordinates?.[0];
   if (!ring || ring.length < 4) return 0;

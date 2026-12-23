@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { useMap, useMapEvents } from "react-leaflet";
 import * as L from "leaflet";
 import { classifyPixelCover } from "../../utils/spectralUtils";
-import { computeAreaHectares } from "../../utils/geoUtils";
+import { computeAreaHectares, isPointInPolygon } from "../../utils/geoUtils";
 
 export default function FieldBoundaryController({
   geometry,
@@ -28,6 +28,7 @@ export default function FieldBoundaryController({
   const map = useMap();
   const polyLayerRef = useRef(null);
   const hoverTooltipRef = useRef(null);
+  const draggingRef = useRef(false);
   const skipNextRebuildRef = useRef(false);
 
   const stateRef = useRef({
@@ -44,6 +45,15 @@ export default function FieldBoundaryController({
   }, [drawTool, measureMode, onDrawToolChange, onMeasureClick, onMeasureClear]);
 
   useEffect(() => {
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false, debounceMoveend: true });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+
+  useEffect(() => {
     map.dragging.enable();
     map.scrollWheelZoom.enable();
 
@@ -54,13 +64,38 @@ export default function FieldBoundaryController({
       className: "leafguard-pixel-tooltip",
       interactive: false,
     });
+    const container = map.getContainer();
+    const showCursor = () => container.classList.add("has-pixel-tooltip");
+    const hideCursor = () => container.classList.remove("has-pixel-tooltip");
+    tt.on("add", showCursor);
+    tt.on("remove", hideCursor);
+    const onDragStart = () => {
+      draggingRef.current = true;
+      if (map.hasLayer(tt)) map.removeLayer(tt);
+      if (probeChipRef.current) probeChipRef.current.style.display = "none";
+    };
+    const onDragEnd = () => {
+      draggingRef.current = false;
+    };
+    map.on("dragstart", onDragStart);
+    map.on("dragend", onDragEnd);
     hoverTooltipRef.current = tt;
 
     return () => {
+      map.off("dragstart", onDragStart);
+      map.off("dragend", onDragEnd);
+      draggingRef.current = false;
       tt.remove();
+      hideCursor();
       hoverTooltipRef.current = null;
     };
-  }, [map]);
+  }, [map, probeChipRef]);
+
+  useEffect(() => {
+    const tt = hoverTooltipRef.current;
+    if (tt && map.hasLayer(tt)) map.removeLayer(tt);
+    if (probeChipRef.current) probeChipRef.current.style.display = "none";
+  }, [drawTool, measureMode, geometry, map, probeChipRef]);
 
   useEffect(() => {
     if (skipNextRebuildRef.current) {
@@ -152,6 +187,7 @@ export default function FieldBoundaryController({
 
   useMapEvents({
     mousemove(e) {
+      if (draggingRef.current) return;
       const { lat, lng } = e.latlng;
       if (coordsTextRef.current) {
         coordsTextRef.current.textContent = `${Math.abs(lat).toFixed(4)}° ${
@@ -166,7 +202,7 @@ export default function FieldBoundaryController({
       const grids = pass?.index_overlays?.probe_grids;
       const tt = hoverTooltipRef.current;
 
-      if (pass && bounds && grids) {
+      if (!drawTool && !measureMode && isPointInPolygon(lat, lng, geometry) && pass && bounds && grids) {
         const [[south, west], [north, east]] = bounds;
         if (lat >= south && lat <= north && lng >= west && lng <= east) {
           const primaryKey = layer === "stress" ? "NDVI" : layer;
@@ -245,6 +281,7 @@ export default function FieldBoundaryController({
       if (tt && map.hasLayer(tt)) map.removeLayer(tt);
     },
     mouseout() {
+      if (probeChipRef.current) probeChipRef.current.style.display = "none";
       if (hoverTooltipRef.current && map.hasLayer(hoverTooltipRef.current)) {
         map.removeLayer(hoverTooltipRef.current);
       }

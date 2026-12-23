@@ -9,6 +9,8 @@ import {
   Sun,
 } from "lucide-react";
 import FieldAnalysisControls from "../../components/controls/FieldAnalysisControls";
+import AnalysisGuideButton from "../../components/controls/AnalysisGuideButton";
+import { CANOPY_GUIDE } from "../../constants/analysisGuides";
 import IotSensorPlacementBar from "../../components/map/IotSensorPlacementBar";
 import FieldBoundaryMap from "../../components/map/FieldBoundaryMap";
 import SatelliteIndexInsight from "./analysis/SatelliteIndexInsight";
@@ -39,6 +41,9 @@ export default function SatellitePage({
   const freshness = fieldFreshness(latestClear);
   const isCloudyPass = Boolean(activePass?.is_cloudy);
   const cloudPctValue = activePass?.cloud_pct ?? 0;
+  const canopyZones = activePass?.stress_zones_geojson?.features || [];
+  const watchCount = canopyZones.filter((zone) => zone.properties?.zone === "watch").length;
+  const stressedCount = canopyZones.filter((zone) => zone.properties?.zone === "stressed").length;
   const nextImageDate = useMemo(
     () => computeNextPassFromTimeline(analysis?.timeline, analysis?.next_expected_pass_date),
     [analysis]
@@ -218,7 +223,7 @@ export default function SatellitePage({
 
           {activePass && (
             <div className={`risk-badge status-${activePass.ralstonia_summary.status}`}>
-              {isCloudyPass && showClouds ? (
+              {isCloudyPass ? (
                 <>
                   <Cloud size={15} />
                   <span>
@@ -246,11 +251,26 @@ export default function SatellitePage({
                     <strong>{activePass.ralstonia_summary.max_focal_risk_pct}%</strong> (
                     {activePass.ralstonia_summary.affected_area_pct}% area)
                   </span>
+                  <AnalysisGuideButton label="Canopy Variance" guide={CANOPY_GUIDE} />
                 </>
               )}
             </div>
           )}
         </div>
+
+        {activePass && !isRalstoniaRun && !isCloudyPass && (
+          <div className="canopy-reading">
+            <div>
+              <strong>Canopy stress screening</strong>
+              <p>
+                This pass has {watchCount} watch {watchCount === 1 ? "patch" : "patches"} and{" "}
+                {stressedCount} stressed {stressedCount === 1 ? "patch" : "patches"}.
+                {stressedCount > 0 ? " Prioritize the red patches for inspection." : " Review any yellow patches for changes."}
+              </p>
+              <p>{CANOPY_GUIDE.reading} {CANOPY_GUIDE.caution}</p>
+            </div>
+          </div>
+        )}
 
         {isRalstoniaRun && (
           <IotSensorPlacementBar
@@ -303,6 +323,7 @@ export default function SatellitePage({
       <section className="satellite-index-section" aria-label="Satellite indices">
         <SatelliteIndicesGrid
           activePass={activePass}
+          passes={analysis?.passes || []}
           activeLayer={activeLayer}
           isCloudyPass={isCloudyPass}
           showClouds={showClouds}
